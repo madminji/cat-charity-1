@@ -8,7 +8,9 @@ from app.crud.charity_project import charity_project_crud
 from app.crud.donation import donation_crud
 from app.models.donation import Donation
 from app.schemas.donation import (
-    DonationCreate, DonationDB, DonationFullInfoDB
+    DonationCreate,
+    DonationDB,
+    DonationFullInfoDB,
 )
 from app.services.investment import invest
 
