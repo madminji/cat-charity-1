@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Annotated, List
 
 from fastapi import APIRouter, Depends
@@ -13,13 +12,12 @@ from app.api.validators import (
 from app.core.db import get_async_session
 from app.crud.charity_project import charity_project_crud
 from app.crud.donation import donation_crud
-from app.models.charity_project import CharityProject
 from app.schemas.charity_project import (
     CharityProjectCreate,
     CharityProjectDB,
     CharityProjectUpdate
 )
-from app.services.investment import invest
+from app.services.investment import close_if_full, invest
 
 router = APIRouter()
 SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
@@ -50,12 +48,9 @@ async def create_charity_project(
 ):
     await check_name_duplicate(project_in.name, session)
     donations = await donation_crud.get_not_fully_invested(session)
-    new_project = CharityProject(
-        **project_in.model_dump(),
-        invested_amount=0,
+    new_project = await charity_project_crud.create(
+        project_in, session, commit=False, invested_amount=0,
     )
-
-    session.add(new_project)
     invest(new_project, donations)
 
     await session.commit()
@@ -76,19 +71,14 @@ async def update_charity_project(
 ):
     project = await check_charity_project_exists(project_id, session)
     check_project_before_edit(project, obj_in)
-
     if obj_in.name is not None and obj_in.name != project.name:
         await check_name_duplicate(obj_in.name, session)
 
-    update_data = obj_in.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(project, field, value)
+    project = await charity_project_crud.update(
+        project, obj_in, session, commit=False,
+    )
+    close_if_full(project)
 
-    if project.full_amount == project.invested_amount:
-        project.fully_invested = True
-        project.close_date = datetime.now()
-
-    session.add(project)
     await session.commit()
     await session.refresh(project)
     return project
