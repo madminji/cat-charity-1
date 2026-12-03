@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,10 +15,9 @@ async def check_name_duplicate(
     project_id = await charity_project_crud.get_project_id_by_name(
         name, session
     )
-
     if project_id is not None:
         raise HTTPException(
-            status_code=400,
+            status_code=HTTPStatus.BAD_REQUEST,
             detail='Проект с таким именем уже существует!'
         )
 
@@ -26,10 +27,9 @@ async def check_charity_project_exists(
         session: AsyncSession,
 ) -> CharityProject:
     project = await charity_project_crud.get(project_id, session)
-
     if project is None:
         raise HTTPException(
-            status_code=404,
+            status_code=HTTPStatus.NOT_FOUND,
             detail='Проект не найден!'
         )
     return project
@@ -41,16 +41,17 @@ def check_project_before_edit(
 ) -> None:
     if project.fully_invested:
         raise HTTPException(
-            status_code=400,
+            status_code=HTTPStatus.BAD_REQUEST,
             detail='Закрытый проект нельзя редактировать!'
         )
-    if (
-            obj_in.full_amount is not None and
-            obj_in.full_amount < project.invested_amount
-    ):
+    new_amount = obj_in.full_amount
+    if new_amount is not None and new_amount < project.invested_amount:
         raise HTTPException(
-            status_code=400,
-            detail='Нельзя установить значение full_amount меньше уже вложенной суммы.'
+            status_code=HTTPStatus.BAD_REQUEST,
+            detail=(
+                'Нельзя установить значение full_amount '
+                'меньше уже вложенной суммы.'
+            )
         )
 
 
@@ -59,6 +60,6 @@ def check_project_before_delete(
 ) -> None:
     if project.invested_amount > 0 or project.fully_invested:
         raise HTTPException(
-            status_code=400,
+            status_code=HTTPStatus.BAD_REQUEST,
             detail='В проект были внесены средства, не подлежит удалению!'
         )

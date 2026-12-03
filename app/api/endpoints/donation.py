@@ -21,6 +21,8 @@ SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 @router.get(
     '/',
     response_model=List[DonationFullInfoDB],
+    summary='Список пожертвований',
+    response_description='Список всех пожертвований.',
 )
 async def get_all_donations(
         session: SessionDep,
@@ -33,6 +35,8 @@ async def get_all_donations(
     '/',
     response_model=DonationDB,
     response_model_exclude_none=True,
+    summary='Сделать пожертвование',
+    response_description='Созданное пожертвование.',
 )
 async def create_donation(
         donation: DonationCreate,

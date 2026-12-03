@@ -3,9 +3,11 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.constants import MIN_AMOUNT
+
 
 class DonationCreate(BaseModel):
-    full_amount: int = Field(..., gt=0)
+    full_amount: int = Field(..., gt=MIN_AMOUNT)
     comment: Optional[str] = None
 
     model_config = ConfigDict(extra='forbid')

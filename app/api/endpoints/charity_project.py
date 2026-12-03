@@ -26,6 +26,8 @@ SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 @router.get(
     '/',
     response_model=List[CharityProjectDB],
+    summary='Список проектов',
+    response_description='Список всех целевых проектов.',
 )
 async def get_all_charity_projects(
         session: SessionDep,
@@ -37,6 +39,8 @@ async def get_all_charity_projects(
 @router.post(
     '/',
     response_model=CharityProjectDB,
+    summary='Создать проект',
+    response_description='Созданный целевой проект.',
 )
 async def create_charity_project(
         project_in: CharityProjectCreate,
@@ -60,6 +64,8 @@ async def create_charity_project(
 @router.patch(
     '/{project_id}',
     response_model=CharityProjectDB,
+    summary='Редактировать проект',
+    response_description='Обновлённый целевой проект.',
 )
 async def update_charity_project(
         project_id: int,
@@ -89,6 +95,8 @@ async def update_charity_project(
 @router.delete(
     '/{project_id}',
     response_model=CharityProjectDB,
+    summary='Удалить проект',
+    response_description='Удалённый целевой проект.',
 )
 async def delete_charity_project(
         project_id: int,
