@@ -45,8 +45,8 @@ def check_project_before_edit(
             detail='Закрытый проект нельзя редактировать!'
         )
     if (
-            obj_in.full_amount is not None
-            and obj_in.full_amount < project.invested_amount
+            obj_in.full_amount is not None and
+            obj_in.full_amount < project.invested_amount
     ):
         raise HTTPException(
             status_code=400,

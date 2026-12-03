@@ -1,0 +1,51 @@
+from typing import Annotated, List
+
+from fastapi import APIRouter, Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.db import get_async_session
+from app.crud.charity_project import charity_project_crud
+from app.crud.donation import donation_crud
+from app.models.donation import Donation
+from app.schemas.donation import (
+    DonationCreate, DonationDB, DonationFullInfoDB
+)
+from app.services.investment import invest
+
+router = APIRouter()
+SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
+
+
+@router.get(
+    '/',
+    response_model=List[DonationFullInfoDB],
+)
+async def get_all_donations(
+        session: SessionDep,
+):
+    all_donations = await donation_crud.get_multi(session)
+    return all_donations
+
+
+@router.post(
+    '/',
+    response_model=DonationDB,
+    response_model_exclude_none=True,
+)
+async def create_donation(
+        donation: DonationCreate,
+        session: SessionDep,
+):
+    projects = await charity_project_crud.get_not_fully_invested(session)
+    new_donation = Donation(
+        **donation.model_dump(),
+        invested_amount=0,
+    )
+
+    session.add(new_donation)
+    invest(new_donation, projects)
+
+    await session.commit()
+    await session.refresh(new_donation)
+
+    return new_donation

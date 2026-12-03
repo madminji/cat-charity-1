@@ -67,7 +67,7 @@ class CRUDBase:
     async def get_not_fully_invested(self, session: AsyncSession):
         objs = await session.execute(
             select(self.model)
-            .where(self.model.fully_invested == False)  # noqa: E712
+            .where(self.model.fully_invested.is_(False))
             .order_by(self.model.create_date)
         )
         return objs.scalars().all()
