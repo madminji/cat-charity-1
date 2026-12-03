@@ -65,9 +65,9 @@ class CRUDBase:
         return db_obj
 
     async def get_not_fully_invested(self, session: AsyncSession):
-        objs = await session.execute(
+        not_closed_objs = await session.execute(
             select(self.model)
             .where(self.model.fully_invested.is_(False))
             .order_by(self.model.create_date)
         )
-        return objs.scalars().all()
+        return not_closed_objs.scalars().all()
